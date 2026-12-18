@@ -1,7 +1,7 @@
-.PHONY: verify fix lint format format-check type-check install test test-cov test-matrix test-matrix-cov{% if include_security_scanning %} pysentry{% endif %}{% if include_docs %} docs docs-serve{% endif %}
+.PHONY: verify fix lint{% if include_github_actions %} lint-workflows{% endif %} format format-check type-check install test test-cov test-matrix test-matrix-cov{% if include_security_scanning %} pysentry{% endif %}{% if include_docs %} docs docs-serve{% endif %}
 
 # Verify - check everything without making changes
-verify: lint format-check type-check
+verify: lint format-check type-check{% if include_github_actions %} lint-workflows{% endif %}
 
 # Fix - automatically fix what can be fixed
 fix:
@@ -20,6 +20,12 @@ format:
 
 type-check:
 	uv run ty check
+{%- if include_github_actions %}
+
+lint-workflows:
+	uv run actionlint .github/workflows/*.yml
+	uv run zizmor --min-severity low .github/workflows
+{%- endif %}
 
 # Install all dependencies
 install:

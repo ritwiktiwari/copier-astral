@@ -24,15 +24,19 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
-
-      - name: Set up Python
-        run: uv python install {{ python_version }}
+          python-version: "{{ python_version }}"
 
       - name: Install dependencies
         run: make install
 
       - name: Lint and format check
         run: make lint format-check
+
+      - name: Lint workflows
+        run: make lint-workflows
+        env:
+          # Enables zizmor's online audits (e.g. impostor-commit, known-vulnerable-actions)
+          GH_TOKEN: {% raw %}${{ github.token }}{% endraw %}
 
   type-check:
     name: Type Check
@@ -44,9 +48,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
-
-      - name: Set up Python
-        run: uv python install {{ python_version }}
+          python-version: "{{ python_version }}"
 
       - name: Install dependencies
         run: make install
@@ -69,12 +71,13 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
-
-      - name: Set up Python {% raw %}${{ matrix.python-version }}{% endraw %}
-        run: uv python install {% raw %}${{ matrix.python-version }}{% endraw %}
+          python-version: {% raw %}${{ matrix.python-version }}{% endraw %}
 
       - name: Install dependencies
         run: make install
+
+      - name: Show Python version
+        run: uv run python --version
 
       - name: Run tests with coverage
         run: make test-cov
@@ -111,7 +114,7 @@ jobs:
     name: semgrep scan
     runs-on: ubuntu-latest
     container:
-      image: semgrep/semgrep
+      image: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
 
     # Skip any PRs created by dependabot or renovate to avoid permission issues:
     if: {% raw %}${{ github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]' && github.actor != 'Renovate[bot]' }}{% endraw %}

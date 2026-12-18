@@ -83,16 +83,27 @@ python_version:
   type: str
   help: "Minimum Python version"
   choices:
-    - "3.10"
     - "3.11"
     - "3.12"
     - "3.13"
+    - "3.14"
   default: "3.12"
 
+# Keep this list in sync with the python_version choices above.
 python_versions_matrix:
   type: str
   help: "Python versions for CI matrix testing (comma-separated)"
-  default: "3.10,3.11,3.12,3.13"
+  default: >-
+    {%- set supported = ["3.11", "3.12", "3.13", "3.14"] -%}
+    {{ supported[supported.index(python_version):] | join(",") }}
+  validator: >-
+    {%- set supported = ["3.11", "3.12", "3.13", "3.14"] -%}
+    {%- set allowed = supported[supported.index(python_version):] -%}
+    {%- for v in python_versions_matrix.split(",") -%}
+    {%- if v.strip() not in allowed -%}
+    "{{ v.strip() }}" is not allowed: matrix versions must be among {{ allowed | join(", ") }} (the minimum version is {{ python_version }}).
+    {% endif -%}
+    {%- endfor -%}
 
 # =============================================================================
 # Features

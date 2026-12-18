@@ -53,6 +53,10 @@ dev = [
 {%- if include_security_scanning %}
     "pysentry-rs>=0.1.0",
 {%- endif %}
+{%- if include_github_actions %}
+    "actionlint-py>=1.7.12.25",
+    "zizmor>=1.33.1",
+{%- endif %}
 ]
 {%- if include_docs %}
 docs = [
