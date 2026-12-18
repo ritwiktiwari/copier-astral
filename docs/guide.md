@@ -68,9 +68,16 @@ If you enabled security scanning, the CI pipeline includes:
 
 - **Gitleaks** — scans your git history for hardcoded secrets and credentials
 - **pysentry-rs** — scans Python dependencies for known vulnerabilities (`make pysentry`)
-- **Semgrep** — static application security testing (SAST) for common code vulnerabilities
+- **Semgrep** — static application security testing (SAST) for common code vulnerabilities; the job fails on blocking findings
 
 These run automatically on every push and pull request. The Semgrep job skips PRs created by Dependabot or Renovate to avoid permission issues.
+
+With GitHub Actions enabled, workflows are also linted on every run (`make lint-workflows`):
+
+- **actionlint** — catches workflow syntax and expression errors
+- **zizmor** — audits workflows for security issues such as unpinned actions and cache poisoning; configured in `.github/zizmor.yml`
+
+All actions are pinned to full commit SHAs, and Renovate keeps those SHAs up to date.
 
 ## Development Commands
 
@@ -79,8 +86,9 @@ All commands are available via `make`:
 | Command | Description |
 |---------|-------------|
 | `make install` | Install all dependencies |
-| `make verify` | Run all checks (lint, format, type-check) |
+| `make verify` | Run all checks (lint, format, type-check, and workflow lint if GitHub Actions is enabled) |
 | `make fix` | Auto-fix lint and format issues |
+| `make lint-workflows` | Lint GitHub Actions workflows with actionlint and zizmor |
 | `make test` | Run tests |
 | `make test-cov` | Run tests with coverage |
 | `make test-matrix` | Run tests across all Python versions |

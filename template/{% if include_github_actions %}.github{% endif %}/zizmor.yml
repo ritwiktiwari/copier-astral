@@ -1,0 +1,7 @@
+rules:
+  # Disabled for now: workflows don't yet set least-privilege `permissions:` or
+  # `persist-credentials: false` on checkout. Remove these once they do.
+  excessive-permissions:
+    disable: true
+  artipacked:
+    disable: true

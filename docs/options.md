@@ -25,8 +25,8 @@ When you run `copier copy`, you'll be prompted for the following options.
 
 | Prompt | Type | Default | Description |
 |--------|------|---------|-------------|
-| `python_version` | choice | `3.12` | Minimum Python version (`3.10`–`3.13`) |
-| `python_versions_matrix` | string | `"3.10,3.11,3.12,3.13"` | Python versions for CI matrix testing |
+| `python_version` | choice | `3.12` | Minimum Python version (`3.11`–`3.14`) |
+| `python_versions_matrix` | string | *every supported version from the minimum up* (`"3.12,3.13,3.14"` for 3.12) | Python versions for CI matrix testing. Versions below `python_version` are rejected |
 
 ### Features
 

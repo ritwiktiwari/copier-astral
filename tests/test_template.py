@@ -1,9 +1,12 @@
 """Tests for the Copier template generation."""
 
+import os
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
+import yaml
 
 from tests.utils import file_contains_text, file_exists, is_valid_yaml
 
@@ -22,7 +25,7 @@ def default_answers() -> dict:
         "github_username": "testuser",
         "repository_name": "test-project",
         "python_version": "3.12",
-        "python_versions_matrix": "3.10,3.11,3.12,3.13",
+        "python_versions_matrix": "3.12,3.13,3.14",
         "include_cli": True,
         "include_github_actions": True,
         "include_docker": True,
@@ -241,16 +244,70 @@ class TestLicenses:
 class TestPythonVersions:
     """Tests for Python version configuration."""
 
-    @pytest.mark.parametrize("version", ["3.10", "3.11", "3.12", "3.13"])
+    @pytest.mark.parametrize("version", ["3.11", "3.12", "3.13", "3.14"])
     def test_python_version_in_pyproject(
         self, tmp_path: Path, default_answers: dict, version: str
     ):
         """Test that Python version is set in pyproject.toml."""
         answers = {**default_answers, "python_version": version}
+        answers.pop("python_versions_matrix")
         project = run_copier(tmp_path, answers)
 
         pyproject = project / "pyproject.toml"
         assert file_contains_text(pyproject, f'requires-python = ">={version}"')
+
+    @pytest.mark.parametrize(
+        ("version", "expected"),
+        [
+            ("3.11", ["3.11", "3.12", "3.13", "3.14"]),
+            ("3.12", ["3.12", "3.13", "3.14"]),
+            ("3.14", ["3.14"]),
+        ],
+    )
+    def test_default_matrix_starts_at_minimum_version(
+        self, tmp_path: Path, default_answers: dict, version: str, expected: list
+    ):
+        """The default CI matrix and classifiers never go below the minimum."""
+        answers = {**default_answers, "python_version": version}
+        answers.pop("python_versions_matrix")
+        project = run_copier(tmp_path, answers)
+
+        ci = yaml.safe_load((project / ".github/workflows/ci.yml").read_text())
+        assert ci["jobs"]["test"]["strategy"]["matrix"]["python-version"] == expected
+
+        pyproject = tomllib.loads((project / "pyproject.toml").read_text())
+        classifiers = {
+            c.removeprefix("Programming Language :: Python :: ")
+            for c in pyproject["project"]["classifiers"]
+            if c.startswith("Programming Language :: Python :: 3.")
+        }
+        assert classifiers == set(expected)
+
+    def test_matrix_below_minimum_is_rejected(
+        self, tmp_path: Path, default_answers: dict
+    ):
+        """A matrix version lower than the minimum fails validation."""
+        answers = {
+            **default_answers,
+            "python_version": "3.13",
+            "python_versions_matrix": "3.12,3.13",
+        }
+        with pytest.raises(RuntimeError, match="is not allowed"):
+            run_copier(tmp_path, answers)
+
+    def test_ci_test_job_pins_matrix_interpreter(
+        self, tmp_path: Path, default_answers: dict
+    ):
+        """setup-uv gets the matrix version so uv uses that exact interpreter."""
+        project = run_copier(tmp_path, default_answers)
+
+        ci = yaml.safe_load((project / ".github/workflows/ci.yml").read_text())
+        setup_uv = next(
+            step
+            for step in ci["jobs"]["test"]["steps"]
+            if step.get("uses", "").startswith("astral-sh/setup-uv@")
+        )
+        assert setup_uv["with"]["python-version"] == "${{ matrix.python-version }}"
 
 
 class TestGitHubURLs:
@@ -304,3 +361,55 @@ class TestGitHubURLs:
         answers = {**default_answers, "github_username": ""}
         project = run_copier(tmp_path, answers)
         assert project.exists()
+
+
+GENERATED_PROJECT_VARIANTS = {
+    "all-features": {},
+    "minimal": {
+        "include_cli": False,
+        "include_github_actions": False,
+        "include_docker": False,
+        "include_docs": False,
+        "include_prek": False,
+        "include_codecov": False,
+        "include_pypi_publish": False,
+        "include_renovate": False,
+    },
+    "library-newest-python": {
+        "include_cli": False,
+        "python_version": "3.14",
+        "python_versions_matrix": "3.14",
+    },
+}
+
+
+@pytest.mark.integration
+class TestGeneratedProjectChecks:
+    """Generated projects must pass their own checks out of the box."""
+
+    @pytest.mark.parametrize("variant", GENERATED_PROJECT_VARIANTS)
+    def test_generated_project_passes_own_checks(
+        self, tmp_path: Path, default_answers: dict, variant: str
+    ):
+        """Run the generated project's make install, verify and test targets."""
+        answers = {**default_answers, **GENERATED_PROJECT_VARIANTS[variant]}
+        project = run_copier(tmp_path, answers)
+
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in {"VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "GH_TOKEN"}
+        }
+        for target in ("install", "verify", "test"):
+            result = subprocess.run(
+                ["make", target],
+                cwd=project,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=600,
+            )
+            assert result.returncode == 0, (
+                f"`make {target}` failed for variant {variant!r}:\n"
+                f"{result.stdout}\n{result.stderr}"
+            )

@@ -22,7 +22,8 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
+          # No cache when building release artifacts, to rule out cache poisoning
+          enable-cache: false
 
       - name: Set up Python
         run: uv python install {{ python_version }}

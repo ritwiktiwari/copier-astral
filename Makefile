@@ -1,7 +1,7 @@
-.PHONY: verify fix lint format type-check install test docs docs-serve
+.PHONY: verify fix lint lint-workflows format type-check install test docs docs-serve
 
 # Verify - check everything without making changes
-verify: lint format-check type-check
+verify: lint format-check type-check lint-workflows
 
 # Fix - automatically fix what can be fixed
 fix:
@@ -20,6 +20,10 @@ format:
 
 type-check:
 	uv run ty check
+
+lint-workflows:
+	uv run actionlint .github/workflows/*.yml
+	uv run zizmor --min-severity low .github/workflows
 
 # Install dependencies
 install:

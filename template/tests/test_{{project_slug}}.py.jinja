@@ -1,7 +1,9 @@
 """Tests for {{ project_slug }}."""
 
+{% if include_cli -%}
 from typer.testing import CliRunner
 
+{% endif -%}
 from {{ project_slug }} import __version__
 {%- if include_cli %}
 from {{ project_slug }}.cli import app
