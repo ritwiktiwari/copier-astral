@@ -8,6 +8,7 @@ _jinja_extensions:
   - extensions.py:SlugifyExtension
   - extensions.py:GitExtension
   - extensions.py:CurrentYearExtension
+  - extensions.py:QuotingExtension
 
 _skip_if_exists:
   - CHANGELOG.md
@@ -74,6 +75,10 @@ repository_name:
   type: str
   help: "Repository name on GitHub"
   default: "{{ project_name | slugify }}"
+  validator: >-
+    {% if not repository_name | regex_search('^[A-Za-z0-9._-]+$') %}
+    Repository name can only contain letters, numbers, hyphens, underscores, and periods.
+    {% endif %}
 
 # =============================================================================
 # Python Version

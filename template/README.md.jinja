@@ -13,7 +13,7 @@
 [![ty](https://img.shields.io/badge/type--checked-ty-blue?labelColor=orange)](https://github.com/astral-sh/ty)
 [![License: {{ license }}](https://img.shields.io/badge/License-{{ license | replace('-', '--') }}-yellow.svg)](https://github.com/{{ github_username }}/{{ repository_name }}/blob/main/LICENSE)
 {%- if include_renovate %}
-[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen.svg?logo=renovate)](https://renovateapp.com/)
+[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen.svg?logo=renovate)](https://docs.renovatebot.com/)
 {%- endif %}
 
 {{ project_description }}
@@ -84,14 +84,14 @@ make test
 # With coverage
 make test-cov
 
-# Across all Python versions
+# On every Python version in the CI matrix
 make test-matrix
 ```
 
 ### Code Quality
 
 ```bash
-# Run all checks (lint, format, type-check)
+# Run all checks (lint, format, type-check{% if include_github_actions %}, workflow lint{% endif %})
 make verify
 
 # Auto-fix lint and format issues
@@ -118,7 +118,7 @@ make docs-serve
 {%- if include_renovate %}
 ## Dependency Updates
 
-This project uses [Renovate](https://renovateapp.com/) to keep dependencies up to date automatically. Renovate will open pull requests when new versions of dependencies are available.
+This project uses [Renovate](https://docs.renovatebot.com/) to keep dependencies up to date automatically. Renovate will open pull requests when new versions of dependencies are available.
 
 To enable it, install the [Renovate GitHub App](https://github.com/apps/renovate) and grant it access to this repository.
 {%- endif %}

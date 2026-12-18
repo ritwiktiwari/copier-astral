@@ -383,6 +383,12 @@ GENERATED_PROJECT_VARIANTS = {
         "python_version": "3.14",
         "python_versions_matrix": "3.14",
     },
+    "awkward-text": {
+        "project_name": 'ACME "Tools"',
+        "project_slug": "acme_tools",
+        "project_description": 'Fast \\ "quoted" tool 🚀 <b>&',
+        "author_name": 'O\'Brien "Bob"',
+    },
 }
 
 
@@ -419,3 +425,51 @@ class TestGeneratedProjectChecks:
                 f"`make {target}` failed for variant {variant!r}:\n"
                 f"{result.stdout}\n{result.stderr}"
             )
+
+
+class TestProjectMaintenance:
+    """Tests for updating, matrix testing and releasing generated projects."""
+
+    def test_answers_file_records_answers(self, tmp_path: Path, default_answers: dict):
+        """copier update needs the answers file and the template version."""
+        project = run_copier(tmp_path, default_answers)
+
+        answers = yaml.safe_load((project / ".copier-answers.yml").read_text())
+        assert answers["_src_path"]
+        assert answers["_commit"]
+        assert answers["project_name"] == default_answers["project_name"]
+
+    def test_invalid_repository_name_is_rejected(
+        self, tmp_path: Path, default_answers: dict
+    ):
+        """Repository names must be valid GitHub repository names."""
+        answers = {**default_answers, "repository_name": 'bad "name"'}
+        with pytest.raises(RuntimeError, match="Repository name can only contain"):
+            run_copier(tmp_path, answers)
+
+    def test_hatch_matrix_drives_test_matrix(
+        self, tmp_path: Path, default_answers: dict
+    ):
+        """make test-matrix runs hatch's test matrix on the configured versions."""
+        project = run_copier(tmp_path, default_answers)
+
+        pyproject = tomllib.loads((project / "pyproject.toml").read_text())
+        matrix = pyproject["tool"]["hatch"]["envs"]["hatch-test"]["matrix"]
+        assert matrix == [{"python": ["3.12", "3.13", "3.14"]}]
+        makefile = (project / "Makefile").read_text()
+        assert "uv run hatch test --all\n" in makefile
+        assert "uv run hatch test --all --cover\n" in makefile
+
+    def test_release_checks_tag_matches_version(
+        self, tmp_path: Path, default_answers: dict
+    ):
+        """The release workflow stops if the tag and project version differ."""
+        project = run_copier(tmp_path, default_answers)
+
+        release = yaml.safe_load(
+            (project / ".github/workflows/release.yml").read_text()
+        )
+        step_names = [step.get("name") for step in release["jobs"]["build"]["steps"]]
+        assert step_names.index("Check tag matches project version") < (
+            step_names.index("Build package")
+        )

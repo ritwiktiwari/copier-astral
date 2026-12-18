@@ -29,6 +29,16 @@ jobs:
       - name: Set up Python
         run: uv python install {{ python_version }}
 
+      - name: Check tag matches project version
+        env:
+          TAG: {% raw %}${{ github.ref_name }}{% endraw %}
+        run: |
+          VERSION="v$(uv version --short)"
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "::error::Tag $TAG does not match project version $VERSION. Run 'uv version --bump <major|minor|patch>' and commit before tagging."
+            exit 1
+          fi
+
       - name: Build package
         run: uv build
 

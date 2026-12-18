@@ -41,11 +41,11 @@ test-cov:
 
 # Run tests across all Python versions
 test-matrix:
-	uv run hatch test
+	uv run hatch test --all
 
 # Run tests with coverage across all Python versions
 test-matrix-cov:
-	uv run hatch test --cover
+	uv run hatch test --all --cover
 
 {% if include_security_scanning %}
 # Dependency vulnerability scanning
