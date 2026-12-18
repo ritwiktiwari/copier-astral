@@ -145,3 +145,83 @@ class CurrentYearExtension(Extension):
         # ty's Jinja2 stubs incorrectly narrow globals; newer ty versions
         # may raise invalid-assignment here
         environment.globals["current_year"] = datetime.now().year  # type: ignore
+
+
+_SHORT_ESCAPES = {
+    '"': '\\"',
+    "\\": "\\\\",
+    "\b": "\\b",
+    "\t": "\\t",
+    "\n": "\\n",
+    "\f": "\\f",
+    "\r": "\\r",
+}
+
+
+def quoted_string(value: object) -> str:
+    """Quote a value as a double-quoted string literal.
+
+    The escapes used are common to TOML basic strings and Python string
+    literals, so the result is valid in both.
+
+    Args:
+        value: The value to quote.
+
+    Returns:
+        The value as a double-quoted, escaped string literal.
+    """
+    escaped = []
+    for char in str(value):
+        if char in _SHORT_ESCAPES:
+            escaped.append(_SHORT_ESCAPES[char])
+        elif ord(char) < 0x20 or ord(char) == 0x7F:
+            escaped.append(f"\\u{ord(char):04x}")
+        else:
+            escaped.append(char)
+    return '"' + "".join(escaped) + '"'
+
+
+def python_string(value: object) -> str:
+    """Quote a value as a Python string literal, choosing quotes like ruff format.
+
+    Double quotes are used unless the value contains more double quotes than
+    single quotes, so generated code passes ``ruff format --check``.
+
+    Args:
+        value: The value to quote.
+
+    Returns:
+        The value as an escaped Python string literal.
+    """
+    text = str(value)
+    if text.count('"') <= text.count("'"):
+        return quoted_string(text)
+    inner = quoted_string(text)[1:-1].replace('\\"', '"').replace("'", "\\'")
+    return "'" + inner + "'"
+
+
+def docstring_text(value: object) -> str:
+    """Escape a value for use inside a triple-quoted Python docstring.
+
+    Args:
+        value: The value to escape.
+
+    Returns:
+        The escaped value, without surrounding quotes.
+    """
+    return quoted_string(value)[1:-1]
+
+
+class QuotingExtension(Extension):
+    """Jinja2 extension that provides filters for safely quoting free text."""
+
+    def __init__(self, environment: Environment) -> None:
+        """Initialize the extension.
+
+        Args:
+            environment: The Jinja2 environment.
+        """
+        super().__init__(environment)
+        environment.filters["quoted_string"] = quoted_string
+        environment.filters["python_string"] = python_string
+        environment.filters["docstring_text"] = docstring_text

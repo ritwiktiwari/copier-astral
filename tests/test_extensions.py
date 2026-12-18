@@ -1,19 +1,38 @@
 """Tests for the custom Jinja2 extensions."""
 
+import ast
 import subprocess
+import tomllib
 from unittest.mock import patch
 
+import pytest
 from jinja2 import Environment
 
 from extensions import (
     CurrentYearExtension,
     GitExtension,
+    QuotingExtension,
     SlugifyExtension,
     current_year,
+    docstring_text,
     git_config,
     github_username,
+    python_string,
+    quoted_string,
     slugify,
 )
+
+AWKWARD_VALUES = [
+    "plain",
+    'ACME "Tools"',
+    "O'Brien",
+    'mix "a" \'b\' "c"',
+    "back\\slash",
+    "tab\tnew\nline",
+    "bell\x07 and del\x7f",
+    "emoji 🚀 <b>&",
+    "",
+]
 
 
 class TestSlugify:
@@ -214,3 +233,42 @@ class TestCurrentYearExtension:
         template = env.from_string("{{ current_year }}")
         result = template.render()
         assert result == str(datetime.now().year)
+
+
+class TestQuoting:
+    """Tests for the quoting filters."""
+
+    @pytest.mark.parametrize("value", AWKWARD_VALUES)
+    def test_quoted_string_is_valid_toml(self, value: str):
+        parsed = tomllib.loads(f"key = {quoted_string(value)}")
+        assert parsed["key"] == value
+
+    @pytest.mark.parametrize("value", AWKWARD_VALUES)
+    def test_quoted_string_is_valid_python(self, value: str):
+        assert ast.literal_eval(quoted_string(value)) == value
+
+    @pytest.mark.parametrize("value", AWKWARD_VALUES)
+    def test_python_string_round_trips(self, value: str):
+        assert ast.literal_eval(python_string(value)) == value
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            ("plain", '"plain"'),
+            ("it's", '"it\'s"'),
+            ('say "hi"', "'say \"hi\"'"),
+        ],
+    )
+    def test_python_string_prefers_double_quotes_like_ruff(
+        self, value: str, expected: str
+    ):
+        assert python_string(value) == expected
+
+    @pytest.mark.parametrize("value", AWKWARD_VALUES)
+    def test_docstring_text_round_trips(self, value: str):
+        assert ast.literal_eval(f'"""{docstring_text(value)}."""') == f"{value}."
+
+    def test_extension_registers_filters(self):
+        env = Environment(extensions=[QuotingExtension])
+        for name in ("quoted_string", "python_string", "docstring_text"):
+            assert name in env.filters

@@ -36,7 +36,7 @@ make fix
 make docs-serve
 ```
 
-This serves the docs locally at `http://127.0.0.1:8000/`.
+This serves the docs locally at `http://localhost:8000`.
 
 ## Modifying the Template
 
@@ -45,7 +45,7 @@ Template files live in the `template/` directory. Copier uses [Jinja2](https://j
 Key files:
 
 - `copier.yml` — Template prompts and configuration
-- `extensions.py` — Custom Jinja2 extensions (slugify, git config, etc.)
+- `extensions.py` — Custom Jinja2 extensions (slugify, git config, safe quoting of free text in TOML and Python files, etc.)
 - `template/` — The generated project skeleton
 
 ### Conditional files
@@ -65,10 +65,10 @@ After modifying the template, run the test suite to make sure generated projects
 make test
 ```
 
-You can also generate a test project manually:
+You can also generate a test project manually. Pass `--vcs-ref HEAD` so Copier uses your working copy, including uncommitted changes; without it, Copier renders the latest release tag:
 
 ```bash
-copier copy --trust . /tmp/test-project
+copier copy --trust --vcs-ref HEAD . /tmp/test-project
 cd /tmp/test-project
 make install
 make verify

@@ -1,9 +1,9 @@
 [project]
-site_name = "{{ project_name }}"
-site_description = "{{ project_description }}"
-site_url = "https://{{ github_username }}.github.io/{{ repository_name }}"
-repo_url = "https://github.com/{{ github_username }}/{{ repository_name }}"
-repo_name = "{{ github_username }}/{{ repository_name }}"
+site_name = {{ project_name | quoted_string }}
+site_description = {{ project_description | quoted_string }}
+site_url = {{ ("https://" ~ github_username ~ ".github.io/" ~ repository_name) | quoted_string }}
+repo_url = {{ ("https://github.com/" ~ github_username ~ "/" ~ repository_name) | quoted_string }}
+repo_name = {{ (github_username ~ "/" ~ repository_name) | quoted_string }}
 edit_uri = "edit/main/docs/"
 nav = [
   { "Home" = "index.md" },

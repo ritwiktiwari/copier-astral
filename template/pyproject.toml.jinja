@@ -5,12 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "{{ project_slug }}"
 version = "0.1.0"
-description = "{{ project_description }}"
+description = {{ project_description | quoted_string }}
 readme = "README.md"
 license = "{{ license }}"
 requires-python = ">={{ python_version }}"
 authors = [
-    { name = "{{ author_name }}", email = "{{ author_email }}" },
+    { name = {{ author_name | quoted_string }}, email = {{ author_email | quoted_string }} },
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -66,11 +66,11 @@ docs = [
 {%- endif %}
 
 [project.urls]
-Homepage = "https://github.com/{{ github_username }}/{{ repository_name }}"
-Documentation = "https://{{ github_username }}.github.io/{{ repository_name }}"
-Repository = "https://github.com/{{ github_username }}/{{ repository_name }}"
-Issues = "https://github.com/{{ github_username }}/{{ repository_name }}/issues"
-Changelog = "https://github.com/{{ github_username }}/{{ repository_name }}/blob/main/CHANGELOG.md"
+Homepage = {{ ("https://github.com/" ~ github_username ~ "/" ~ repository_name) | quoted_string }}
+Documentation = {{ ("https://" ~ github_username ~ ".github.io/" ~ repository_name) | quoted_string }}
+Repository = {{ ("https://github.com/" ~ github_username ~ "/" ~ repository_name) | quoted_string }}
+Issues = {{ ("https://github.com/" ~ github_username ~ "/" ~ repository_name ~ "/issues") | quoted_string }}
+Changelog = {{ ("https://github.com/" ~ github_username ~ "/" ~ repository_name ~ "/blob/main/CHANGELOG.md") | quoted_string }}
 
 {%- if include_cli %}
 
@@ -91,9 +91,7 @@ include = [
 packages = ["src/{{ project_slug }}"]
 
 # Matrix testing across Python versions
-[tool.hatch.envs.test]
-
-[[tool.hatch.envs.test.matrix]]
+[[tool.hatch.envs.hatch-test.matrix]]
 python = [{% for v in python_versions_matrix.split(',') %}"{{ v.strip() }}"{% if not loop.last %}, {% endif %}{% endfor %}]
 
 # =============================================================================

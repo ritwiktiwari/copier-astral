@@ -19,7 +19,7 @@ When you run `copier copy`, you'll be prompted for the following options.
 | `author_name` | string | *from git config* | Author's full name |
 | `author_email` | string | *from git config* | Author's email address |
 | `github_username` | string | *auto-detected* | GitHub username or organization |
-| `repository_name` | string | *derived from name* | Repository name on GitHub |
+| `repository_name` | string | *derived from name* | Repository name on GitHub (letters, numbers, `-`, `_` and `.` only) |
 
 ### Python Version
 

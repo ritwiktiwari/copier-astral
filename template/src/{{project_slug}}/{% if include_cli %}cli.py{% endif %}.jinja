@@ -6,7 +6,7 @@ from {{ project_slug }} import __version__
 
 app = typer.Typer(
     name="{{ project_slug }}",
-    help="{{ project_description }}",
+    help={{ project_description | python_string }},
     add_completion=False,
 )
 
@@ -29,7 +29,7 @@ def main(
         is_eager=True,
     ),
 ) -> None:
-    """{{ project_description }}."""
+    """{{ project_description | docstring_text }}."""
 
 
 @app.command()
