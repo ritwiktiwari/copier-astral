@@ -35,10 +35,10 @@ test:
 
 # Documentation
 docs:
-	uv run --group docs mkdocs build
+	uv run --group docs zensical build --strict
 
 docs-serve:
-	uv run --group docs mkdocs serve
+	uv run --group docs zensical serve
 
 # Secret scanning
 secrets:

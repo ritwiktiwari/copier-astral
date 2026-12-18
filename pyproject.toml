@@ -22,8 +22,7 @@ dev = [
     "zizmor>=1.33.1",
 ]
 docs = [
-    "mkdocs>=1.6.1",
-    "mkdocs-material>=9.8.3",
+    "zensical>=0.1.7",
 ]
 
 [build-system]

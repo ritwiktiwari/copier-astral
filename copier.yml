@@ -126,7 +126,7 @@ include_docker:
 
 include_docs:
   type: bool
-  help: "Include MkDocs documentation?"
+  help: "Include Zensical documentation?"
   default: true
 
 include_prek:

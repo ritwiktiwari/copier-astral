@@ -15,7 +15,7 @@ Built for my own workflow, but you're welcome to use it!
 | **[ruff](https://docs.astral.sh/ruff/)** | Linting + formatting | Replaces flake8, black, isort |
 | **[pytest](https://pytest.org/)** | Testing | Industry standard |
 | **[hatch](https://hatch.pypa.io/)** | Multi-version testing | Matrix testing with envs |
-| **[MkDocs](https://www.mkdocs.org/)** | Documentation | Material theme + mkdocstrings |
+| **[Zensical](https://zensical.org/)** | Documentation | Fast, modern static site generator, with API docs generated from docstrings |
 | **[prek](https://prek.j178.dev/)** | Git hooks | Code quality enforcement |
 | **[Typer](https://typer.tiangolo.com/)** | CLI framework | Type-hint based, modern |
 | **[git-cliff](https://git-cliff.org/)** | Changelog | Auto-generated from conventional commits |

@@ -135,7 +135,7 @@ my-project/
 │       └── docs.yml
 ├── Makefile                 # Development commands
 ├── pyproject.toml           # Single source of truth
-├── mkdocs.yml               # If docs enabled
+├── zensical.toml            # If docs enabled
 ├── cliff.toml               # Changelog config
 ├── .pre-commit-config.yaml  # If prek enabled
 ├── Dockerfile               # If Docker enabled

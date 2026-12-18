@@ -193,7 +193,7 @@ class TestOptionalFeatures:
         """Test docs are included when enabled."""
         project = run_copier(tmp_path, default_answers)
 
-        assert file_exists(project, "mkdocs.yml")
+        assert file_exists(project, "zensical.toml")
         assert file_exists(project, "docs")
 
     def test_docs_excluded(self, tmp_path: Path, default_answers: dict):
@@ -201,7 +201,7 @@ class TestOptionalFeatures:
         answers = {**default_answers, "include_docs": False}
         project = run_copier(tmp_path, answers)
 
-        assert not file_exists(project, "mkdocs.yml")
+        assert not file_exists(project, "zensical.toml")
 
     def test_cli_included(self, tmp_path: Path, default_answers: dict):
         """Test CLI is included when enabled."""
@@ -331,13 +331,16 @@ class TestGitHubURLs:
 
         assert file_contains_text(readme, "https://github.com/testuser/test-project")
 
-    def test_github_username_in_mkdocs(self, tmp_path: Path, default_answers: dict):
-        """Test that github_username appears in mkdocs.yml URLs."""
+    def test_github_username_in_zensical_config(
+        self, tmp_path: Path, default_answers: dict
+    ):
+        """Test that github_username appears in zensical.toml URLs."""
         project = run_copier(tmp_path, default_answers)
-        mkdocs = project / "mkdocs.yml"
+        config = project / "zensical.toml"
 
-        assert file_contains_text(mkdocs, "https://github.com/testuser/test-project")
-        assert file_contains_text(mkdocs, "testuser/test-project")
+        assert file_contains_text(config, "https://github.com/testuser/test-project")
+        assert file_contains_text(config, "testuser/test-project")
+        assert tomllib.loads(config.read_text())["project"]["site_name"]
 
     def test_github_username_in_docs_index(self, tmp_path: Path, default_answers: dict):
         """Test that github_username appears in docs/index.md URLs."""
@@ -400,7 +403,10 @@ class TestGeneratedProjectChecks:
             for k, v in os.environ.items()
             if k not in {"VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "GH_TOKEN"}
         }
-        for target in ("install", "verify", "test"):
+        targets = ["install", "verify", "test"]
+        if answers["include_docs"]:
+            targets.append("docs")
+        for target in targets:
             result = subprocess.run(
                 ["make", target],
                 cwd=project,

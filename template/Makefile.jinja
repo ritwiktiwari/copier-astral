@@ -55,8 +55,8 @@ pysentry:
 {% if include_docs %}
 # Documentation
 docs:
-	uv run mkdocs build
+	uv run zensical build --strict
 
 docs-serve:
-	uv run mkdocs serve
+	uv run zensical serve
 {% endif %}
