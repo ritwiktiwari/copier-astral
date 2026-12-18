@@ -53,7 +53,7 @@ Key files:
 Files or directories can be conditionally included using Jinja2 expressions in the filename:
 
 ```
-template/{% if include_docs %}mkdocs.yml{% endif %}.jinja
+template/{% if include_docs %}zensical.toml{% endif %}.jinja
 template/{% if include_docker %}Dockerfile{% endif %}.jinja
 ```
 

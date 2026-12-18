@@ -35,7 +35,7 @@ When you run `copier copy`, you'll be prompted for the following options.
 | `include_cli` | bool | `true` | Include CLI with Typer |
 | `include_github_actions` | bool | `true` | Include GitHub Actions CI/CD |
 | `include_docker` | bool | `true` | Include Dockerfile for containerization |
-| `include_docs` | bool | `true` | Include MkDocs documentation |
+| `include_docs` | bool | `true` | Include Zensical documentation |
 | `include_prek` | bool | `true` | Include prek hooks |
 | `include_codecov` | bool | `true` | Include Codecov integration (requires GitHub Actions) |
 | `include_security_scanning` | bool | `true` | Include security scanning with Gitleaks, pysentry, and Semgrep (requires GitHub Actions) |
