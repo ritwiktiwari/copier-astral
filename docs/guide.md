@@ -75,9 +75,9 @@ These run automatically on every push and pull request. The Semgrep job skips PR
 With GitHub Actions enabled, workflows are also linted on every run (`make lint-workflows`):
 
 - **actionlint** — catches workflow syntax and expression errors
-- **zizmor** — audits workflows for security issues such as unpinned actions and cache poisoning; configured in `.github/zizmor.yml`
+- **zizmor** — audits workflows for security issues such as unpinned actions, overly broad permissions, persisted credentials and cache poisoning
 
-All actions are pinned to full commit SHAs, and Renovate keeps those SHAs up to date.
+All actions are pinned to full commit SHAs, and Renovate keeps those SHAs up to date. Workflows grant `GITHUB_TOKEN` only the permissions each job needs, and checkouts don't persist credentials.
 
 ## Development Commands
 
