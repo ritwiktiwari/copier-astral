@@ -1,0 +1,9 @@
+# A project template has no service to load-test and ships no container image.
+excluded-categories: [Performance Testing, End Of Life]
+rules:
+  # `make pysentry` runs pysentry-rs, the dependency scanner in this CI.
+  - id: copier-astral-pysentry
+    name: pysentry-rs
+    applyOn: [Job.Run]
+    categories: [SCA]
+    regex: '\bpysentry(-rs)?\b'
